@@ -183,6 +183,10 @@ The full design is in [DESIGN.md](DESIGN.md).
 - **No dependencies.** Python standard library only, 3.11+, so it runs as-is in Azure Cloud Shell.
 - **Your data stays with you.** Snapshots and reports are written locally and are git-ignored by default.
 
+## Security
+
+Found a vulnerability? Please report it privately; see [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE).

@@ -1,0 +1,58 @@
+# VNetHawk config for the fictional "Larkspur Logistics" demo tenant.
+# Every section is optional. Copy this file as a starting point for your own.
+
+# ---------------------------------------------------------------------------
+# Pools: the boundaries that make "free" mean something.
+# allocate = true   new VNets come from here; allocate pools must not overlap
+# allocate = false  shown for overview only (e.g. the whole 10/8, or office space)
+# ---------------------------------------------------------------------------
+
+[[pool]]
+name = "Corporate"
+cidr = "10.40.0.0/13"
+purpose = "Hub-connected VNets that need to reach offices and each other"
+allocate = true
+
+[[pool]]
+name = "Isolated"
+cidr = "10.200.0.0/13"
+purpose = "Standalone VNets that never connect (labs, PoCs, partner sandboxes)"
+allocate = true
+
+[[pool]]
+name = "Branches"
+cidr = "10.80.0.0/12"
+purpose = "Office ranges, owned by the on-prem network team"
+allocate = false
+
+[[pool]]
+name = "All of 10/8"
+cidr = "10.0.0.0/8"
+purpose = "Overview"
+allocate = false
+
+# ---------------------------------------------------------------------------
+# Reserved: looks free, isn't.
+# ---------------------------------------------------------------------------
+
+[[reserved]]
+name = "vWAN block"
+cidr = "10.40.252.0/22"
+reason = "vWAN hub ranges and gateway addressing"
+
+[[reserved]]
+name = "DR region"
+cidr = "10.47.0.0/16"
+reason = "Kept for the disaster-recovery region build-out"
+review = 2027-06-30
+
+# ---------------------------------------------------------------------------
+# Tenants: foreign tenants seen through peerings or hub connections.
+# include  part of your estate (a sister company): counted, no warning
+# exclude  not yours (a vendor): dropped from the model entirely
+# anything else is "unclassified": counted, and flagged by VNH-TEN-001
+# ---------------------------------------------------------------------------
+
+[tenants]
+include = ["44444444-4444-4444-8444-444444444444"]  # sister company
+exclude = ["33333333-3333-4333-8333-333333333333"]  # integration vendor

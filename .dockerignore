@@ -1,0 +1,9 @@
+# Send the build only what the image needs. Everything else stays out, and in particular
+# anything that might describe a real network: scan output and local configs.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+**/__pycache__
+**/*.py[cod]

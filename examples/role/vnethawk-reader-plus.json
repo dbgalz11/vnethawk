@@ -1,0 +1,14 @@
+{
+  "Name": "VNetHawk Reader Plus",
+  "IsCustom": true,
+  "Description": "Read BGP learned routes from vWAN VPN gateways, so VNetHawk can see office ranges. Assign together with the built-in Reader role. Grants no write access.",
+  "Actions": [
+    "Microsoft.Network/vpnGateways/getLearnedRoutes/action"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/providers/Microsoft.Management/managementGroups/<your-management-group-id>"
+  ]
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="generator" content="{{GENERATOR}}">
+<title>VNetHawk report</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="top">
+  <div class="title-row">
+    <div>
+      <div class="title"><span class="logo" aria-hidden="true">◆</span>VNetHawk Report</div>
+      <div class="subtitle" id="hdr-meta"></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="theme" class="pill-btn" title="Switch between dark and light">◐ Dark</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#pools">Pools</a>
+    <a href="#vnets">VNets</a>
+    <a href="#allocations">Allocations</a>
+    <a href="#findings">Findings</a>
+  </nav>
+</header>
+
+<main>
+  <div id="redacted-banner" class="banner" hidden>Redacted report: names and IDs are replaced by tokens. IP addresses are real.</div>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <div class="tiles" id="sev-tiles"></div>
+    <div class="tiles small" id="tiles"></div>
+    <div class="grid-2">
+      <div class="panel"><div class="panel-title">Findings by severity (affected objects)</div><div class="hbars" id="sev-bars"></div></div>
+      <div class="panel"><div class="panel-title">Pool usage</div><div class="hbars" id="pool-bars"></div></div>
+    </div>
+    <div id="notes"></div>
+  </section>
+
+  <section id="pools">
+    <h2>Pools</h2>
+    <p class="muted">Free space only exists inside a boundary. Used = every VNet, hub, office range and reserved range inside the pool. Free blocks are aligned: a /24 is only listed where a real /24 fits.</p>
+    <div class="finder" id="vnet-finder">
+      <div class="panel-title">Find space for a new VNet</div>
+      <div class="row">
+        <label>Pool <select id="vf-pool"></select></label>
+        <label>Size <select id="vf-size"></select></label>
+        <span class="muted" id="vf-count"></span>
+      </div>
+      <div class="chips" id="vf-out"></div>
+    </div>
+    <div class="cards" id="pool-cards"></div>
+  </section>
+
+  <section id="vnets">
+    <h2>VNets</h2>
+    <div class="finder">
+      <div class="row">
+        <label>Subscription <select id="vn-sub"></select></label>
+        <label>VNet <select id="vn-pick"></select></label>
+        <input type="search" id="vnet-filter" placeholder="Filter by VNet name or address" aria-label="Filter VNets">
+        <span class="muted" id="vn-count"></span>
+      </div>
+    </div>
+    <div id="vnet-list">
+      <p class="muted">Pick a VNet above, or click one in the table, to see its subnets and find space for a new one.</p>
+      <div class="legend-slot"></div>
+      <div class="table-wrap"><table id="vnet-table">
+        <thead><tr><th>VNet</th><th>Subscription</th><th>Resource group</th><th>Tenant</th><th>Address space</th><th>Subnets</th><th>Free inside</th><th>Routing</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <div id="vnet-view" hidden></div>
+  </section>
+
+  <section id="allocations">
+    <h2>Allocations</h2>
+    <p class="muted">Every range in use, sorted by address. Search by name, or by an IP or CIDR to see what owns it. Ranges learned from your offices over BGP are tagged <span class="badge office">Office network</span>; N/A means Azure doesn't say where something lives.</p>
+    <div class="row"><input type="search" id="alloc-filter" placeholder="e.g. 10.42.130.7, 10.40.0.0/16, app-prod or a resource group" aria-label="Search allocations"><span class="muted" id="alloc-count"></span></div>
+    <div id="alloc-answer" class="panel answer" hidden></div>
+    <div class="legend-slot"></div>
+    <div class="table-wrap"><table id="alloc-table">
+      <thead><tr><th>CIDR</th><th>Kind</th><th>Owner</th><th>Subscription</th><th>Resource group</th><th>Tenant</th><th>Routing</th><th>Detail</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section id="findings">
+    <h2>Findings</h2>
+    <div class="legend-slot"></div>
+    <div id="finding-list"></div>
+  </section>
+</main>
+
+<footer class="muted" id="footer"></footer>
+
+<script type="application/json" id="vnethawk-data">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

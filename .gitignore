@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# VNetHawk output: snapshots and reports describe a real network. Never commit them.
+vnethawk-out/
+*.snapshot.json
+*.report.html
+
+# A local config usually holds real tenant IDs and ranges. Keep it out of git.
+# (The fictional one in examples/demo/ is committed on purpose.)
+/vnethawk.toml
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Private working notes, not published.
+/plan.md

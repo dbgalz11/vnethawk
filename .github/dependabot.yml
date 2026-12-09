@@ -1,0 +1,15 @@
+# Keeps the pinned action SHAs and the base image digest current. Each update is a PR
+# that CI has to pass, so a pin never goes stale and never changes without review.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

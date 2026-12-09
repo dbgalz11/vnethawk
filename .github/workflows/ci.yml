@@ -1,0 +1,91 @@
+# Tests, secret scan and an image smoke test on every push and pull request.
+#
+# Every action is pinned to a full commit SHA, with the tag in a comment. A tag can be
+# moved to different code by whoever controls the action's repo; a SHA can't. Dependabot
+# keeps the SHAs current (.github/dependabot.yml).
+#
+# Nothing here talks to Azure. The tests use a fake ARM (tests/fake_arm.py) and
+# tests/no_azure.py points the Azure CLI at an empty config, so a slip can't scan a tenant.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read          # the default for every job; a job asks for more only if it needs it
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.x"]   # the oldest supported, and whatever is newest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Install from the package and render the demo
+        # Catches packaging mistakes the tests can't, e.g. report assets missing from the wheel.
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet .
+          cd /tmp
+          /tmp/venv/bin/vnethawk --version
+          /tmp/venv/bin/vnethawk report --snapshot "$GITHUB_WORKSPACE/examples/demo/snapshot.json" \
+            --config "$GITHUB_WORKSPACE/examples/demo/vnethawk.toml" --out /tmp/demo-out
+          test -s /tmp/demo-out/report.html
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0          # the whole history, not just the last commit
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+
+  image:
+    name: image smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: vnethawk:ci
+      - name: Run the image the way the README says to
+        run: |
+          mkdir -p out
+          run() { docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --network none "$@"; }
+          run vnethawk:ci --version
+          test "$(run --entrypoint id vnethawk:ci -u)" = "10001"
+          ! run --entrypoint sh vnethawk:ci -c 'command -v pip'
+          run --user "$(id -u):$(id -g)" -v "$PWD/examples/demo:/in:ro" -v "$PWD/out:/out" \
+            vnethawk:ci report --snapshot /in/snapshot.json --config /in/vnethawk.toml --out /out
+          test -s out/report.html

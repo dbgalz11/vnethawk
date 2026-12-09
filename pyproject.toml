@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]   # 77+: SPDX license field (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vnethawk"
+dynamic = ["version"]
+description = "Find free, safe address space in Azure: VNets, subnets, vWAN hubs and BGP-learned office ranges, with overlaps rated by reachability."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []          # standard library only, on purpose
+keywords = ["azure", "ipam", "vnet", "subnet", "cidr", "network", "security"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: System :: Networking",
+]
+
+[project.scripts]
+vnethawk = "vnethawk.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "vnethawk.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"vnethawk.report" = ["template.html", "report.css", "report.js"]
